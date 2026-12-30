@@ -1,0 +1,10 @@
+__pycache__/
+*.egg-info/
+/build/
+/dist/
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+nfc_spotify.json
+soloist.key
