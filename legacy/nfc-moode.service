@@ -1,0 +1,12 @@
+[Unit]
+Description=NFC vers moOde
+After=network.target mpd.service pcscd.socket
+Wants=pcscd.socket
+
+[Service]
+ExecStart=/usr/bin/python3 /home/pi/nfc_moode.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
