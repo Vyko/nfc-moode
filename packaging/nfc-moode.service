@@ -1,0 +1,12 @@
+[Unit]
+Description=NFC tags for moOde audio
+After=network.target mpd.service pcscd.socket
+Wants=pcscd.socket
+
+[Service]
+ExecStart=/opt/nfc-moode/bin/nfc-moode run
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -126,7 +126,7 @@ def stack(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Stack]:
             music_root=str(music),
             mpd_host="127.0.0.1",
             mpd_port=port,
-            timeout=3.0,
+            timeout=1.5,
             poll_interval=0.1,
         ),
         soloist=SoloistConfig(

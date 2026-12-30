@@ -1,0 +1,25 @@
+name: CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    # Same distribution as moOde, so the same Python, pyscard and MPD
+    container: debian:trixie
+    steps:
+      - run: >-
+          apt-get update && apt-get install -y --no-install-recommends
+          ca-certificates git mpc mpd python3-pyscard python3-requests
+          python3-setuptools python3-venv shellcheck
+      - uses: actions/checkout@v4
+      - run: python3 -m venv --system-site-packages .venv
+      - run: .venv/bin/pip install --no-build-isolation -e ".[dev]"
+      - run: shellcheck install.sh uninstall.sh
+      - run: .venv/bin/ruff check .
+      - run: .venv/bin/ruff format --check .
+      - run: .venv/bin/mypy
+      - run: .venv/bin/python -m pytest -n 4
