@@ -134,7 +134,7 @@ python3 -m venv --system-site-packages .venv && .venv/bin/pip install -e ".[dev]
 .venv/bin/ruff check . && .venv/bin/mypy && .venv/bin/python -m pytest -n 4
 ```
 
-The integration tests use a real MPD (`mpd` and `mpc` packages) and are skipped without it. No test needs hardware. The checks to run on the Pi are listed, in French, in [docs/tests-materiel.md](docs/tests-materiel.md).
+The integration tests use a real MPD (`mpd` and `mpc` packages) and are skipped without it. No test needs hardware.
 
 To add a tag type, write a `Player` class (`src/nfc_moode/players/base.py`) and register it in `build_players`. The loop does not change.
 
