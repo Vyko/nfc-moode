@@ -16,16 +16,12 @@ class FakePcsc:
         self.names = [NAME]
         self.memory: Memory | None = None
         self.refuse_memory = False
-        self.stale_context = False
         self.service_running = True
 
     def readers(self) -> list["FakePcscReader"]:
-        if self.stale_context or not self.service_running:
+        if not self.service_running:
             raise RuntimeError("service not available")
         return [FakePcscReader(self, name) for name in self.names]
-
-    def renew(self) -> None:
-        self.stale_context = False
 
 
 class FakePcscReader:
@@ -40,7 +36,8 @@ class FakePcscReader:
         return self
 
     def connect(self) -> None:
-        if self.pcsc.stale_context or self.name not in self.pcsc.names or not self.pcsc.memory:
+        available = self.pcsc.service_running and self.name in self.pcsc.names
+        if not available or not self.pcsc.memory:
             raise RuntimeError("no card")
 
     def disconnect(self) -> None:
@@ -59,12 +56,9 @@ class FakePcscReader:
 @pytest.fixture
 def pcsc(monkeypatch: pytest.MonkeyPatch) -> FakePcsc:
     fake = FakePcsc()
-    context = type("PCSCContext", (), {"renewContext": staticmethod(fake.renew)})
     contents: dict[str, dict[str, object]] = {
         "smartcard": {},
         "smartcard.System": {"readers": fake.readers},
-        "smartcard.pcsc": {},
-        "smartcard.pcsc.PCSCContext": {"PCSCContext": context},
     }
     for name, attributes in contents.items():
         module = ModuleType(name)
@@ -114,8 +108,10 @@ def test_restart_of_pcscd(pcsc: FakePcsc) -> None:
     pcsc.memory = Memory(tlv(text_record("hello")))
     reader = PcscReader("ACR122")
     assert reader.poll(None)
-    pcsc.stale_context = True
-    assert reader.poll(None) is None
+    pcsc.service_running = False
+    with pytest.raises(ReaderUnavailable):
+        reader.poll(None)
+    pcsc.service_running = True
     assert reader.poll(None) == Reading("04ab", text="hello")
 
 

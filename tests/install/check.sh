@@ -26,7 +26,9 @@ grep -q "original script" /home/pi/nfc_moode.py.old
 cmp packaging/nfc-moode.service /etc/systemd/system/nfc-moode.service
 grep -q "systemctl restart nfc-moode.service" "$CALLS"
 nfc-moode --help > /dev/null
-/opt/nfc-moode/bin/python -c "import requests, smartcard.System"
+# No pcscd runs here: with a working pyscard, the service is what is missing
+nfc-moode doctor | tee "$STUBS/doctor.log" || true
+grep -q "reader: PC/SC service unavailable" "$STUBS/doctor.log"
 
 echo "# mine" >> /etc/nfc-moode/config.toml
 ./install.sh

@@ -15,7 +15,7 @@ jobs:
           apt-get update && apt-get install -y --no-install-recommends
           ca-certificates git mpc mpd python3-pyscard python3-requests
           python3-setuptools python3-venv shellcheck
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: python3 -m venv --system-site-packages .venv
       - run: .venv/bin/pip install --no-build-isolation -e ".[dev]"
       - run: shellcheck install.sh uninstall.sh tests/install/check.sh
@@ -28,5 +28,5 @@ jobs:
     runs-on: ubuntu-latest
     container: debian:trixie
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: tests/install/check.sh

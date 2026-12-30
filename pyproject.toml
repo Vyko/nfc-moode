@@ -9,7 +9,7 @@ description = "Play moOde audio and Spotify by placing NFC tags on a USB reader"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12"
-dependencies = ["pyscard>=2.0", "requests>=2.28"]
+dependencies = ["pyscard>=2.2.2", "requests>=2.28"]
 
 [project.optional-dependencies]
 dev = ["mypy", "pytest", "pytest-xdist", "ruff", "types-requests"]

@@ -95,19 +95,13 @@ class PcscReader:
 
 def list_readers() -> list[Any]:
     try:
-        from smartcard.pcsc.PCSCContext import PCSCContext
         from smartcard.System import readers
     except ImportError as err:
         raise ReaderUnavailable(f"pyscard is not usable: {err}") from err
     try:
         return list(readers())
-    except Exception as first:
-        # pyscard keeps one context, which stays invalid after a restart of pcscd
-        try:
-            PCSCContext.renewContext()
-            return list(readers())
-        except Exception:
-            raise ReaderUnavailable(f"PC/SC service unavailable: {first}") from first
+    except Exception as err:
+        raise ReaderUnavailable(f"PC/SC service unavailable: {err}") from err
 
 
 def _read16(connection: Any, page: int) -> bytes:
