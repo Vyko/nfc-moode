@@ -10,7 +10,7 @@ journalctl -u nfc-moode -f
 
 ## Installation
 
-- [ ] `sudo ./install.sh` se termine sans erreur et l'ancien script devient `/home/pi/nfc_moode.py.old`.
+- [ ] `sudo ./install.sh` se termine sans erreur.
 - [ ] `sudo nfc-moode doctor` n'affiche aucun `FAIL`.
 - [ ] Après un redémarrage du Pi, une puce joue sans intervention.
 

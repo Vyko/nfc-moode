@@ -7,7 +7,6 @@ APP_DIR=/opt/nfc-moode
 CONFIG=/etc/nfc-moode/config.toml
 UNIT=/etc/systemd/system/nfc-moode.service
 MODPROBE=/etc/modprobe.d/nfc-moode.conf
-LEGACY_SCRIPT=/home/pi/nfc_moode.py
 SOURCE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
 if [[ $EUID -ne 0 ]]; then
@@ -44,10 +43,6 @@ else
 fi
 
 echo "== Service"
-if [[ -e $LEGACY_SCRIPT ]]; then
-	mv --backup=numbered "$LEGACY_SCRIPT" "$LEGACY_SCRIPT.old"
-	echo "Original script kept as $LEGACY_SCRIPT.old"
-fi
 install -m 0644 "$SOURCE/packaging/nfc-moode.service" "$UNIT"
 systemctl daemon-reload
 systemctl enable --now pcscd.socket

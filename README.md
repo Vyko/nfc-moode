@@ -36,8 +36,6 @@ The script installs the system packages, blocks the `pn533_usb` and `pn533` kern
 
 **Update:** run `git pull`, then `sudo ./install.sh` again. Your configuration is kept.
 
-**From the original script** (`/home/pi/nfc_moode.py`): just run `install.sh`. It replaces the service and renames the script to `nfc_moode.py.old`. Existing tags work unchanged.
-
 **Uninstall:** `sudo ./uninstall.sh`, or `sudo ./uninstall.sh --purge` to remove the configuration too.
 
 ### Enable Spotify
