@@ -1,4 +1,4 @@
-"""Every line of the behaviour table, then the known defects of the original script."""
+"""Every line of the behaviour table, then regressions."""
 
 from collections.abc import Callable
 from pathlib import Path
@@ -266,7 +266,7 @@ def test_soloist_failure_during_playback_is_logged_once(
     assert caplog.text.count("Soloist error 2") == 1
 
 
-# --- Known defects ---
+# --- Regressions ---
 
 
 def test_reader_unplugged_then_plugged_again(rig: Rig, caplog: pytest.LogCaptureFixture) -> None:
