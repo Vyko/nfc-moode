@@ -1,0 +1,28 @@
+# Configuration de nfc-moode. Les valeurs ci-dessous sont celles par défaut.
+# Après une modification : sudo systemctl restart nfc-moode
+
+[reader]
+name = "ACR122"        # texte contenu dans le nom du lecteur
+poll_interval = 0.3    # secondes entre deux lectures
+max_misses = 3         # lectures ratées de suite avant de conclure au retrait
+retry_interval = 3.0   # secondes entre deux recherches d'un lecteur absent
+
+[moode]
+url = "http://localhost/command/"
+music_root = "/var/lib/mpd/music"
+mpd_host = "localhost"
+mpd_port = 6600
+timeout = 5.0
+poll_interval = 1.0    # secondes entre deux vérifications de MPD
+
+[soloist]
+binary = "/usr/local/bin/soloist"
+data_dir = "/var/local/www/soloist_data"
+command_timeout = 10.0
+start_timeout = 5.0    # attente maximale du début de la lecture
+release_timeout = 3.0  # attente maximale de la libération de la sortie audio
+poll_interval = 2.0    # secondes entre deux vérifications du titre en cours
+end_margin = 3.0       # un changement de titre plus tôt que cela avant la fin est manuel
+
+[log]
+level = "INFO"         # DEBUG, INFO, WARNING ou ERROR
