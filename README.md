@@ -27,7 +27,7 @@ On the Pi, over SSH:
 
 ```bash
 sudo apt install -y git
-git clone https://github.com/Vyko/tooge.git nfc-moode
+git clone https://github.com/Vyko/nfc-moode.git
 cd nfc-moode
 sudo ./install.sh
 ```
