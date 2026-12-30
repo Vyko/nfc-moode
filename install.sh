@@ -1,5 +1,6 @@
 #!/bin/bash
 # Install or update nfc-moode. Safe to run again.
+# The running service is only replaced at the end, once everything else has worked.
 set -euo pipefail
 
 APP_DIR=/opt/nfc-moode
@@ -31,9 +32,6 @@ echo "== Application"
 BUILD=$(mktemp -d)
 trap 'rm -rf "$BUILD"' EXIT
 cp -r "$SOURCE/pyproject.toml" "$SOURCE/README.md" "$SOURCE/LICENSE" "$SOURCE/src" "$BUILD/"
-if systemctl is-active --quiet nfc-moode.service; then
-	systemctl stop nfc-moode.service
-fi
 /usr/bin/python3 -m venv --clear --system-site-packages "$APP_DIR"
 "$APP_DIR/bin/pip" install --quiet --no-index --no-build-isolation "$BUILD"
 ln -sfn "$APP_DIR/bin/nfc-moode" /usr/local/bin/nfc-moode

@@ -18,8 +18,15 @@ jobs:
       - uses: actions/checkout@v4
       - run: python3 -m venv --system-site-packages .venv
       - run: .venv/bin/pip install --no-build-isolation -e ".[dev]"
-      - run: shellcheck install.sh uninstall.sh
+      - run: shellcheck install.sh uninstall.sh tests/install/check.sh
       - run: .venv/bin/ruff check .
       - run: .venv/bin/ruff format --check .
       - run: .venv/bin/mypy
       - run: .venv/bin/python -m pytest -n 4
+
+  install:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - uses: actions/checkout@v4
+      - run: tests/install/check.sh
