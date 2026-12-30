@@ -12,7 +12,7 @@ requires-python = ">=3.12"
 dependencies = ["pyscard>=2.0", "requests>=2.28"]
 
 [project.optional-dependencies]
-dev = ["mypy", "pytest", "ruff", "types-requests"]
+dev = ["mypy", "pytest", "pytest-xdist", "ruff", "types-requests"]
 
 [project.scripts]
 nfc-moode = "nfc_moode.cli:main"
@@ -22,7 +22,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src", "tests"]
+pythonpath = ["src", "tests", "tests/integration"]
 
 [tool.ruff]
 line-length = 100
@@ -35,7 +35,7 @@ select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
 [tool.mypy]
 strict = true
 files = ["src", "tests"]
-mypy_path = ["src", "tests"]
+mypy_path = ["src", "tests", "tests/integration"]
 explicit_package_bases = true
 
 [[tool.mypy.overrides]]
