@@ -17,11 +17,11 @@ done
 export PATH=$STUBS:$PATH
 
 mkdir -p /home/pi /etc/systemd/system
-cp legacy/nfc_moode.py /home/pi/
-cp legacy/nfc-moode.service /etc/systemd/system/
+echo "original script" > /home/pi/nfc_moode.py
+echo "original service" > /etc/systemd/system/nfc-moode.service
 
 ./install.sh
-cmp legacy/nfc_moode.py /home/pi/nfc_moode.py.old
+grep -q "original script" /home/pi/nfc_moode.py.old
 [[ ! -e /home/pi/nfc_moode.py ]]
 cmp packaging/nfc-moode.service /etc/systemd/system/nfc-moode.service
 grep -q "systemctl restart nfc-moode.service" "$CALLS"

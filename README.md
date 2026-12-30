@@ -1,29 +1,29 @@
 # nfc-moode
 
-Pose une puce NFC sur le lecteur, le son démarre. Retire-la, il se met en pause.
+Place an NFC tag on the reader and the sound starts. Take it away and it pauses.
 
-L'application tourne sur un Raspberry Pi sous [moOde audio](https://moodeaudio.org) et joue des fichiers, des radios ou Spotify.
+The application runs on a Raspberry Pi with [moOde audio](https://moodeaudio.org) and plays files, radio stations or Spotify.
 
-| Situation | Résultat |
+| Situation | Result |
 |---|---|
-| Puce posée | Lecture |
-| Puce retirée | Pause, après environ 1 seconde |
-| Même contenu reposé avant la fin | Reprise au même endroit |
-| Même contenu reposé après la fin | Relance du début |
-| Autre puce | Le nouveau son remplace l'ancien |
-| Fin d'un fichier, d'un titre ou d'un épisode | Arrêt |
-| Album ou playlist Spotify | Tout est joué |
-| Puce illisible ou contenu invalide | Message dans le journal, le son en cours continue |
+| Tag placed | Plays |
+| Tag removed | Pauses, after about 1 second |
+| Same content placed again before the end | Resumes at the same position |
+| Same content placed again after the end | Restarts from the beginning |
+| Another tag | The new sound replaces the previous one |
+| End of a file, track or episode | Stops |
+| Spotify album or playlist | Plays entirely |
+| Unreadable tag or invalid content | Logs a message, the current sound goes on |
 
-## Matériel
+## Hardware
 
-- Raspberry Pi sous moOde, version Trixie. Spotify demande moOde 10.3.8 ou plus récent.
-- Lecteur NFC USB **ACR122U**.
-- Puces **NTAG215** (504 octets).
+- Raspberry Pi running a Trixie release of moOde. Spotify needs moOde 10.3.8 or later.
+- **ACR122U** USB NFC reader.
+- **NTAG215** tags (504 bytes).
 
 ## Installation
 
-Sur le Pi, en SSH :
+On the Pi, over SSH:
 
 ```bash
 sudo apt install -y git
@@ -32,25 +32,25 @@ cd nfc-moode
 sudo ./install.sh
 ```
 
-Le script installe les paquets système, bloque les modules noyau `pn533_usb` et `pn533` (ils monopolisent le lecteur), crée le service et lance un diagnostic. Il ne modifie aucun fichier de moOde.
+The script installs the system packages, blocks the `pn533_usb` and `pn533` kernel modules (they take over the reader), creates the service and runs a diagnosis. It does not change any moOde file.
 
-**Mise à jour :** `git pull`, puis relance `sudo ./install.sh`. Ta configuration est conservée.
+**Update:** run `git pull`, then `sudo ./install.sh` again. Your configuration is kept.
 
-**Depuis l'ancienne version** (`/home/pi/nfc_moode.py`) : lance simplement `install.sh`. Il remplace le service et renomme l'ancien script en `nfc_moode.py.old`. Les puces déjà écrites marchent sans changement. Si tu as gardé un fichier `nfc_spotify.json` de l'ancienne solution, tu peux le supprimer.
+**From the original script** (`/home/pi/nfc_moode.py`): just run `install.sh`. It replaces the service and renames the script to `nfc_moode.py.old`. Existing tags work unchanged.
 
-**Désinstallation :** `sudo ./uninstall.sh`, ou `sudo ./uninstall.sh --purge` pour supprimer aussi la configuration.
+**Uninstall:** `sudo ./uninstall.sh`, or `sudo ./uninstall.sh --purge` to remove the configuration too.
 
-### Activer Spotify
+### Enable Spotify
 
-1. Dans moOde, ouvre **Renderer Config** et installe puis active **Spotify Soloist**.
-2. Dans l'appli Spotify, sélectionne une fois l'appareil Soloist du Pi.
+1. In moOde, open **Renderer Config**, then install and turn on **Spotify Soloist**.
+2. In the Spotify app, select the Soloist device of the Pi once.
 
-## Écrire une puce avec NFC Tools
+## Writing a tag with NFC Tools
 
-1. Ouvre NFC Tools sur ton téléphone, onglet **Écrire**.
-2. **Ajouter un enregistrement**, puis **Texte**.
-3. Colle un des contenus ci-dessous.
-4. **Écrire**, puis approche la puce.
+1. Open NFC Tools on your phone and go to the **Write** tab.
+2. Choose **Add a record**, then **Text**.
+3. Paste one of the contents below.
+4. Choose **Write** and hold the tag against the phone.
 
 ```json
 {"type": "file", "value": "OSDISK/Histoires/Les_Trois_Petits_Cochons_font_des_Pizzas.mp3"}
@@ -64,36 +64,36 @@ Le script installe les paquets système, bloque les modules noyau `pn533_usb` et
 {"type": "spotify", "value": "https://open.spotify.com/track/566U7bjbnK0I3RxObVVpA9"}
 ```
 
-- **file** : chemin relatif à `/var/lib/mpd/music`, tel qu'il apparaît dans la bibliothèque de moOde.
-- **radio** : nom exact de la station dans moOde.
-- **spotify** : lien de partage d'un titre, album, playlist, artiste, épisode ou podcast.
+- **file**: path relative to `/var/lib/mpd/music`, as shown in the moOde library.
+- **radio**: exact name of the station in moOde.
+- **spotify**: share link of a track, album, playlist, artist, episode or show.
 
-Les guillemets courbes des claviers de téléphone sont acceptés autour des clés et des valeurs.
+The curly quotes typed by phone keyboards are accepted around keys and values.
 
-## Commandes
+## Commands
 
-| Commande | Effet |
+| Command | Effect |
 |---|---|
-| `sudo nfc-moode doctor` | Vérifie l'installation et donne la correction de chaque problème |
-| `sudo nfc-moode read` | Affiche le contenu d'une puce |
-| `sudo nfc-moode play '<json>'` | Joue un contenu sans puce |
-| `nfc-moode run` | Boucle principale, lancée par le service |
+| `sudo nfc-moode doctor` | Checks the installation and tells how to fix each problem |
+| `sudo nfc-moode read` | Shows the content of a tag |
+| `sudo nfc-moode play '<json>'` | Plays a content without a tag |
+| `nfc-moode run` | Main loop, started by the service |
 
-`play` lance le son et rend la main : la fin n'est pas surveillée. Un titre Spotify lancé ainsi enchaîne donc sur d'autres.
+`play` starts the sound and returns: it does not watch for the end, so a Spotify track started this way goes on with other tracks.
 
-Pendant que le service tourne, une puce posée pour `read` est aussi jouée.
+While the service is running, a tag placed for `read` is also played.
 
 ## Configuration
 
-Tout est facultatif et se règle dans `/etc/nfc-moode/config.toml`, où chaque option est commentée. Après une modification :
+Everything is optional and set in `/etc/nfc-moode/config.toml`, where each option is described. After a change:
 
 ```bash
 sudo systemctl restart nfc-moode
 ```
 
-## Dépannage
+## Troubleshooting
 
-Commence par le diagnostic, puis lis le journal :
+Start with the diagnosis, then read the log:
 
 ```bash
 sudo nfc-moode doctor
@@ -103,30 +103,30 @@ sudo nfc-moode doctor
 journalctl -u nfc-moode -f
 ```
 
-| Message ou symptôme | Solution |
+| Message or symptom | Solution |
 |---|---|
-| `no NFC reader found` | Vérifie le câble USB. Le lecteur est retrouvé tout seul une fois rebranché |
-| `pn533 loaded` dans `doctor` | `sudo modprobe -r pn533_usb pn533`, puis rebranche le lecteur |
-| `not found in the moOde library` | Le chemin écrit sur la puce est faux : vérifie majuscules et accents |
-| `Is the moOde library up to date?` | Mets à jour la bibliothèque dans moOde |
-| `Soloist is not running` | Active-le dans Renderer Config. S'il a expiré, réinstalle-le |
-| `Soloist refused ...` | Sélectionne l'appareil une fois dans l'appli Spotify |
-| `invalid JSON` | Réécris la puce en partant d'un exemple ci-dessus |
+| `no NFC reader found` | Check the USB cable. The reader is found again once plugged in |
+| `pn533 loaded` in `doctor` | Run `sudo modprobe -r pn533_usb pn533`, then plug the reader in again |
+| `not found in the moOde library` | The path on the tag is wrong: check the case and accents |
+| `Is the moOde library up to date?` | Update the library in moOde |
+| `Soloist is not running` | Turn it on in Renderer Config. Reinstall it if it has expired |
+| `Soloist refused ...` | Select the device once in the Spotify app |
+| `invalid JSON` | Write the tag again from one of the examples above |
 
-## Limites
+## Limits
 
-- **Soloist expire 90 jours après sa compilation** par Spotify. moOde refuse alors de le lancer, il faut le réinstaller. `doctor` affiche la date.
-- **Changement de titre depuis le téléphone** pendant qu'une puce de titre est posée : le nouveau titre continue. L'application le distingue d'une fin normale grâce au temps restant. Elle peut se tromper si tu changes de titre dans les 3 dernières secondes (la lecture s'arrête), ou si tu avances tout près de la fin (l'enchaînement continue). Voir `end_margin`.
-- **Album ou playlist** : si tu lances autre chose depuis le téléphone, reposer la puce reprend cette autre lecture.
-- **Fin d'un fichier** : l'application active le mode `single once` de MPD pendant la lecture, puis rétablit ton réglage. Si le service est arrêté pendant ce temps, le mode reste actif jusqu'à la fin du morceau.
-- **Option de moOde qui relance MPD après Soloist** : elle peut faire repartir une musique quand on quitte Spotify. Désactive-la si cela te gêne.
-- Un chemin de fichier contenant `RADIO` ou `http` est pris pour une radio par moOde.
+- **Soloist expires 90 days after Spotify built it.** moOde then refuses to start it and it must be reinstalled. `doctor` shows the date.
+- **Changing track from the phone** while a track tag is on the reader: the new track goes on. The application tells this apart from a normal end by the time left. It can be wrong if you change track in the last 3 seconds (playback stops), or skip forward very close to the end (Spotify goes on with other tracks). See `end_margin`.
+- **Album or playlist:** if you start something else from the phone, placing the tag again resumes that other playback.
+- **End of a file:** the application sets the `single once` mode of MPD during playback, then restores your setting. If the service is stopped meanwhile, the mode stays on until the end of the song.
+- **moOde option that resumes MPD after Soloist:** it can start music again when leaving Spotify. Turn it off if that bothers you.
+- moOde takes a file path containing `RADIO` or `http` for a radio station.
 
-## Pourquoi le service tourne en root
+## Why the service runs as root
 
-C'est un choix de simplicité : root accède au lecteur sans réglage supplémentaire. Un utilisateur dédié est possible, car Soloist répond aussi à un utilisateur sans droits. Il faudrait ajouter une règle polkit qui autorise cet utilisateur à accéder à `pcscd`.
+For simplicity: root can access the reader without further setup. A dedicated user is possible, since Soloist also answers to an unprivileged user. It would need a polkit rule giving that user access to `pcscd`.
 
-## Développement
+## Development
 
 ```bash
 python3 -m venv --system-site-packages .venv && .venv/bin/pip install -e ".[dev]"
@@ -136,12 +136,10 @@ python3 -m venv --system-site-packages .venv && .venv/bin/pip install -e ".[dev]
 .venv/bin/ruff check . && .venv/bin/mypy && .venv/bin/python -m pytest -n 4
 ```
 
-Les tests d'intégration utilisent un vrai MPD (paquets `mpd` et `mpc`) et sont ignorés s'il est absent. Aucun test ne demande de matériel. Les vérifications à faire sur le Pi sont dans [docs/tests-materiel.md](docs/tests-materiel.md).
+The integration tests use a real MPD (`mpd` and `mpc` packages) and are skipped without it. No test needs hardware. The checks to run on the Pi are listed, in French, in [docs/tests-materiel.md](docs/tests-materiel.md).
 
-Pour ajouter un type de puce, écris une classe `Player` (`src/nfc_moode/players/base.py`) et déclare-la dans `build_players`. La boucle ne change pas.
+To add a tag type, write a `Player` class (`src/nfc_moode/players/base.py`) and register it in `build_players`. The loop does not change.
 
-Le script d'origine est conservé dans `legacy/`.
-
-## Licence
+## License
 
 MIT
